@@ -1,0 +1,353 @@
+---
+title: "Statistical reasoning 4: prediction and evaluation"
+author: Alex Stadlinger & Mackenzie Black
+format: pdf
+editor: visual
+---
+
+```{r}
+# Load in relevant packages
+library(brms) # for statistics
+library(tidyverse) # for data wrangling
+library(lterdatasampler)
+```
+
+```{r}
+# load in data
+pie_crab <- lterdatasampler::pie_crab
+```
+
+```{r}
+# find column names
+colnames(pie_crab)
+```
+
+### Q1.1a How might *mean* annual *water* temperature affect crab size?
+
+Lower mean annual water temperature may lead to larger crabs. Colder water is often associated with higher nutrients, so there may be more resources for crabs to grow.
+
+### Q1.1b How might *mean* annual *air* temperature affect crab size?
+
+Lower mean annual air temperature may lead to larger crabs. Areas with lower air temperature will likely have lower water temperature, so the crabs will likely have access to more nutrients in areas with colder air.
+
+### Q1.1c How might the *sd* (variability) of *water* temperature affect crab size?
+
+Larger variability in water temperature may lead to larger crabs. Larger crabs may be more able to tolerate varied temperatures better than smaller crabs.
+
+### Q1.1d How might the *sd* (variability) of *air* temperature affect crab size?
+
+Larger variability in air temperature may lead to larger crabs. Larger crabs would maybe be able to tolerate varied temperatures better than smaller crabs.
+
+```{r}
+# latitude and water model
+m.crab.lat.water <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + water_temp,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.water")
+```
+
+```{r}
+summary(m.crab.lat.water)
+```
+
+```{r}
+plot(m.crab.lat.water)
+```
+
+## Q1.2a Assess the output
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+## Q1.2b Interpret the output
+
+For every one degree increase of water temperature, there is a 0.41 mm increase in crab body size, and for every one degree increase in latitude, there is a 0.80 mm increase in crab body size. The 95% confidence interval for water temperature is 0.15 to 0.67, and the 95% confidence interval for latitude is 0.59 to 1.02. Zero is not included in either of these intervals, so the effects are reasonably different from 0.
+
+```{r}
+# latitude and air model
+m.crab.lat.air <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + air_temp,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.air")
+```
+
+```{r}
+summary(m.crab.lat.air)
+```
+
+```{r}
+plot(m.crab.lat.air)
+```
+
+## Q1.3a Assess the output
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+## Q1.3b Interpret the output
+
+For every one degree increase of air temperature, there is a 1.67 mm decrease in crab body size, and for every one degree increase in latitude, there is a 0.99 mm decrease in crab body size. The 95% confidence interval for air temperature is -2.36 to -0.97, and the 95% confidence interval for latitude is -1.61 to -0.37. Zero is not included in either of these intervals, so the effects are reasonably different from 0.
+
+```{r}
+# latitude and air model
+m.crab.lat.air.water <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + air_temp + water_temp,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.air.water")
+```
+
+```{r}
+summary(m.crab.lat.air.water)
+```
+
+```{r}
+plot(m.crab.lat.air.water)
+```
+
+## Q1.4a Assess the output
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+## Q1.4b Interpret the output
+
+For every one degree increase of air temperature, there is a 2.40 mm decrease in crab body size; for every one degree increase in water temperature, there is a 0.76 mm increase in crab body size; and for every one degree increase in latitude, there is a 1.06 mm decrease in crab body size. The 95% confidence interval for air temperature is -3.18 to -1.65; for water temperature, the interval is 0.46 to 1.05; and the 95% confidence interval for latitude is -1.69 to -0.43. Zero is not included in any of these intervals, so the effects are reasonably different from 0.
+
+## Q1.5 How do the models differ in their estimates?
+
+Latitude changed across all 3 models, being positive when combined with mean water temperature, and negative when combined with mean air temperature and with both water and air temperature. Water temperature remained positive across both models, but had a larger slope when combined with both latitude and air temperature. Air temperature remained negative, but had a more negative slope when combined with latitude and water temperature. All of the slopes were reasonable different from 0 across all the models, and none of the slopes remained the same across models.
+
+## Q1.6 Why do you think a variable’s sign changed?
+
+Latitude was positive with water temperature and negative with air temperature because latitude affects both water temperature and air temperature, making it a fork. This makes crab body size a collider because water temperature and air temperature both influence it. Latitude and water temperature and latitude and air temperature are highly correlated, so there are spurious associations.
+
+```{r}
+# Look at "leave one out" results for all three models
+# size ~ lat + mean water
+loo(m.crab.lat.water)
+```
+
+```{r}
+# size ~ lat + mean air
+loo(m.crab.lat.air)
+```
+
+```{r}
+# size ~ lat + mean water + mean air
+loo(m.crab.lat.air.water)
+```
+
+```{r}
+# Look at "leave one out" results for all three models
+# size ~ lat + mean water
+waic(m.crab.lat.water)
+```
+
+```{r}
+# size ~ lat + mean air
+waic(m.crab.lat.air)
+```
+
+```{r}
+# size ~ lat + mean water + mean air
+waic(m.crab.lat.air.water)
+```
+
+### Q1.7 Which model has the “best” WAIC value?
+
+The combined latitude, water temperature, and air temperature model had the best (lowest) WAIC value at 1890.5.
+
+```{r}
+preds <- ggeffects::predict_response(m.crab.lat.air.water, 
+                            interval = "prediction")
+plot(preds)
+```
+
+```{r}
+pp_check(m.crab.lat.air.water, type = "dens_overlay")
+```
+
+```{r}
+pp_check(m.crab.lat.air.water, type = "scatter_avg")
+```
+
+### Q2.1 Run all three models
+
+```{r}
+#size ~ latitude + water temp sd
+m.crab.lat.SDwater <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + water_temp_sd,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.SDwater")
+```
+
+```{r}
+#size ~ latitude + air temp sd
+m.crab.lat.SDair <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + air_temp_sd,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.SDair")
+```
+
+```{r}
+#size ~ latitude + water temp sd + air temp sd
+m.crab.lat.SDwater.SDair <- 
+  brm(data = pie_crab, # Give the model the pie_crab data
+      # Choose a gaussian (normal) distribution
+      family = gaussian,
+      # Specify the model here. 
+      size ~ latitude + water_temp_sd + air_temp_sd,
+      # Here's where you specify parameters for executing the Markov chains
+      # We're using similar to the defaults, except we set cores to 4 so the analysis runs faster than the default of 1
+      iter = 2000, warmup = 1000, chains = 4, cores = 4,
+      # Setting the "seed" determines which random numbers will get sampled.
+      # In this case, it makes the randomness of the Markov chain runs reproducible 
+      # (so that both of us get the exact same results when running the model)
+      seed = 4,
+      # Save the fitted model object as output - helpful for reloading in the output later
+      file = "output/m.crab.lat.SDwater.SDair")
+```
+
+### Q2.2 Assess all three models
+
+```{r}
+summary(m.crab.lat.SDwater)
+```
+
+```{r}
+plot(m.crab.lat.SDwater)
+```
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+```{r}
+summary(m.crab.lat.SDair)
+```
+
+```{r}
+plot(m.crab.lat.SDair)
+```
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+```{r}
+summary(m.crab.lat.SDwater.SDair)
+```
+
+```{r}
+plot(m.crab.lat.SDwater.SDair)
+```
+
+There are normal distributions of the posteriors, the chains are overlapping in a flat trend, and the rhat is 1 so the model is correct.
+
+### Q2.3 Interpret all three models
+
+Latitude and water temp SD:
+
+For every one degree increase of water temperature variation, there is a 0.02 mm increase in crab body size, and for every one degree increase in latitude, there is a 0.48 mm increase in crab body size. The 95% confidence interval for water temperature is -0.23 to 0.28, and the 95% confidence interval for latitude is 0.42 to 0.55. Zero is included in the interval for water temperature standard deviation, so the effects are not reasonably different from 0, but 0 is not included in interval for latitude, so the effects are reasonably different from 0 for latitude.
+
+latitude and air temp SD:
+
+For every one degree increase of air temperature variation, there is a 0.22 mm decrease in crab body size, and for every one degree increase in latitude, there is a 0.52 mm increase in crab body size. The 95% confidence interval for air temperature is -0.69 to 0.24, and the 95% confidence interval for latitude is 0.41 to 0.63. Zero is included in the interval for air temperature standard deviation, so the effects are not reasonably different from 0, but 0 is not included in interval for latitude, so the effects are reasonably different from 0 for latitude.
+
+latitude and water temp SD and air temp SD:
+
+For every one degree increase of water temperature variation, there is a 0.16 mm increase in crab body size; for every one degree increase of air temperature variation, there is a 0.41 mm decrease in crab body size; and for every one degree increase in latitude, there is a 0.56 mm increase in crab body size. The 95% confidence interval for water temperature is -0.16 to 0.47; the 95% confidence interval for air temperature is -1.02 to 0.17, and the 95% confidence interval for latitude is 0.44 to 0.68. Zero is included in the interval for water temperature standard deviation and air temperature standard deviation, so the effects are not reasonably different from 0, but 0 is not included in interval for latitude, so the effects are reasonably different from 0 for latitude.
+
+### Q2.4 How do the models differ in their parameter estimates?
+
+Latitude remained positive across all 3 models. Water temperature standard deviation remained positive across both models, but had a larger slope when combined with both latitude and air temperature standard deviation. Air temperature standard deviation remained negative, but had a more negative slope when combined with latitude and water temperature standard deviation. None of the slope values remained the same across models, but latitude was the only parameter that was reasonably different from 0.
+
+### Q2.5 Calculate and compare PSIS and AIC values for each model
+
+```{r}
+# Look at "leave one out" results for all three models
+# size ~ lat + water SD
+loo(m.crab.lat.SDwater)
+```
+
+```{r}
+# size ~ lat + air SD
+loo(m.crab.lat.SDair)
+```
+
+### 
+
+```{r}
+# size ~ lat + water SD + air SD
+loo(m.crab.lat.SDwater.SDair)
+```
+
+1.  The Pareto k estimates are all good.
+2.  The latitude and air SD model has the lowest PSIS.
+
+```{r}
+# Look at "leave one out" results for all three models
+# size ~ lat + water SD
+waic(m.crab.lat.SDwater)
+```
+
+```{r}
+# size ~ lat + air SD
+waic(m.crab.lat.SDair)
+```
+
+```{r}
+# size ~ lat + water SD + air SD
+waic(m.crab.lat.SDwater.SDair)
+```
+
+3.  The latitude and air SD model has the lowest AIC.
+4.  The PSIS and AIC values agree that the latitude and air SD model is the best.
